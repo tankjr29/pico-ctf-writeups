@@ -4,7 +4,7 @@
 **Catégories :** Web Exploitation  
 **Challenges résolus :** 5
 
----
+La session 4 change radicalement de registre. On quitte le niveau système et on entre dans le web, où la logique principale est de comprendre les mécanismes HTTP, la structure des pages et les mécanismes de confiance côté client. Cette session met en évidence un point clé de la cyber : le navigateur est un outil d'analyse, pas un environnement fiable.
 
 ## 16. Insp3ct0r — Web Exploitation
 
@@ -12,23 +12,25 @@
 > "Kishor Balan nous a informés que le code suivant pourrait nécessiter une inspection."  
 > URL fournie : `http://fickle-tempest.picoctf.net:53989`
 
-### Approche
-Challenge d'inspection du code source web. Le flag est splitté en 3 parties cachées dans les commentaires du HTML, CSS et JavaScript.
+### Analyse détaillée
+Ce challenge repose sur le fait que le flag est split en plusieurs morceaux dans le code source. Les commentaires HTML, CSS et JavaScript contiennent souvent des indices de ce type. Faire `Ctrl+U` ou inspecter les fichiers statiques est le bon réflexe.
 
 ### Solution
-```
-1. Ctrl+U → View Page Source → commentaire HTML → partie 1
-2. Ouvrir /style.css → commentaire CSS → partie 2
-3. Ouvrir /script.js → commentaire JS → partie 3
+```text
+1. Ouvrir la page source
+2. Vérifier les commentaires HTML
+3. Ouvrir /style.css pour la partie CSS
+4. Ouvrir /script.js pour la partie JS
+5. Reconstituer le flag
 ```
 
 ### Flag
-```
+```text
 picoCTF{tru3_d3t3ct1ve_0r_ju5t_lucky?302945a7}
 ```
 
 ### Leçon retenue
-**Toujours inspecter le code source** avant toute autre chose en web exploitation. Les développeurs laissent souvent des informations sensibles dans les commentaires : clés API, mots de passe, endpoints cachés, tokens d'accès. C'est le premier réflexe du pentesteur web.
+L'inspection du code source est une technique fondamentale en web exploitation. Les commentaires sont souvent un vrai trésor pour celui qui sait regarder au bon endroit. C'est aussi une bonne habitude dans le développement sécurisé : éviter de laisser des traces sensibles dans le front-end.
 
 ---
 
@@ -38,25 +40,23 @@ picoCTF{tru3_d3t3ct1ve_0r_ju5t_lucky?302945a7}
 > "Can you find the robots?"  
 > URL fournie : `http://fickle-tempest.picoctf.net:54677`
 
-### Approche
-Le fichier `robots.txt` est utilisé par les sites pour indiquer aux moteurs de recherche les pages à ne pas indexer. En pentest, c'est une mine d'informations sur la structure interne du site.
+### Analyse détaillée
+Le fichier `robots.txt` est souvent négligé, mais il peut exposer des chemins non publics ou simplement cachés. Le challenge montre que le site indique explicitement une page interdite de l'indexation. L'attaquant ne se contente pas de la respecter : il l'exploite pour trouver des chemins sensibles.
 
 ### Solution
-```
-1. Ouvrir http://fickle-tempest.picoctf.net:54677/robots.txt
-2. Résultat :
-   User-agent: *
-   Disallow: /cc6b1.html
-3. Ouvrir la page cachée : /cc6b1.html → flag
+```text
+Ouvrir /robots.txt
+Résultat : Disallow: /cc6b1.html
+Visiter /cc6b1.html
 ```
 
 ### Flag
-```
+```text
 picoCTF{ca1cu1at1ng_Mach1n3s_cc6b1}
 ```
 
 ### Leçon retenue
-`robots.txt` est l'un des premiers fichiers à vérifier lors d'une reconnaissance web. Il révèle souvent des pages d'administration, des backups, des endpoints sensibles. **Règle d'or :** `robots.txt` n'est pas une mesure de sécurité — un attaquant l'ignore complètement et l'utilise comme carte des zones sensibles.
+Les moteurs de recherche ne sont pas les seuls qui lisent `robots.txt`. Un attaquant le regarde aussi. Les fichiers de configuration du site peuvent révéler la structure interne sans nécessiter d'exploitation complexe.
 
 ---
 
@@ -66,24 +66,24 @@ picoCTF{ca1cu1at1ng_Mach1n3s_cc6b1}
 > "L'usine cache des choses à tous ses utilisateurs. Pouvez-vous vous connecter en tant que Joe et trouver ce qu'ils ont regardé ?"  
 > URL fournie : `http://fickle-tempest.picoctf.net:60237`
 
-### Approche
-Challenge de **manipulation de cookies**. Après connexion, le serveur stocke un cookie `admin=false` dans le navigateur. Le serveur fait confiance à ce cookie sans vérification côté serveur.
+### Analyse détaillée
+Ce challenge illustre parfaitement le manque de confiance vis-à-vis des données côté client. Le site place un cookie `admin=false` dans le navigateur ; l'application se fie à cette valeur sans vérifier l'état réel de l'utilisateur côté serveur.
 
 ### Solution
-```
+```text
 1. Se connecter avec n'importe quel identifiant
-2. F12 → Application → Cookies
-3. Modifier le cookie : admin=false → admin=true
-4. Recharger la page → flag affiché
+2. Ouvrir l'inspecteur de cookies
+3. Modifier admin=false en admin=true
+4. Recharger la page
 ```
 
 ### Flag
-```
+```text
 picoCTF{th3_c0oki3_i5_@_l1e_3c22efa3}
 ```
 
 ### Leçon retenue
-**Ne jamais faire confiance aux données côté client.** Les cookies, formulaires et headers peuvent tous être modifiés par l'utilisateur. Un serveur sécurisé vérifie toujours les permissions côté serveur, jamais uniquement côté client. Cette vulnérabilité permet en pentest réel d'accéder à des panneaux d'administration et des données privées.
+Un cookie n'est pas une preuve d'authentification. En production, les permissions doivent être validées côté serveur, jamais uniquement côté client. C'est un des principes fondamentaux de la sécurité des applications web.
 
 ---
 
@@ -93,25 +93,22 @@ picoCTF{th3_c0oki3_i5_@_l1e_3c22efa3}
 > "This website can be rendered only by picobrowser, go and catch the flag!"  
 > URL fournie : `http://fickle-tempest.picoctf.net:64797`
 
-### Approche
-Le site vérifie le **User-Agent** du navigateur — une chaîne d'identification envoyée à chaque requête HTTP. Il faut falsifier ce User-Agent pour se faire passer pour "picobrowser".
+### Analyse détaillée
+La vérification se fait sur le User-Agent, un champ de l'en-tête HTTP envoyé par le navigateur. C'est une mesure extrêmement faible, car cet en-tête peut être modifié facilement.
 
 ### Solution
 ```bash
-# Falsifier le User-Agent avec curl
 curl -A "picobrowser" http://fickle-tempest.picoctf.net:64797
-
-# Le HTML retourné révèle un endpoint /flag
 curl -A "picobrowser" http://fickle-tempest.picoctf.net:64797/flag
 ```
 
 ### Flag
-```
+```text
 picoCTF{p1c0_s3cr3t_ag3nt_fba5c48f}
 ```
 
 ### Leçon retenue
-Le **User-Agent** est facilement falsifiable — on ne peut jamais l'utiliser comme mécanisme de sécurité. En pentest, changer le User-Agent permet de contourner des restrictions, se faire passer pour un bot, un mobile, ou un crawler spécifique. `curl -A` est l'outil idéal pour ce type de test.
+Le User-Agent est un champ de métadonnées, pas un mécanisme de sécurité. Il faut toujours le considérer comme une donnée facilement manipulable. En pentest, cela permet de contourner plusieurs filtres très basiques.
 
 ---
 
@@ -121,29 +118,21 @@ Le **User-Agent** est facilement falsifiable — on ne peut jamais l'utiliser co
 > "Find the flag being held on this server to get ahead of the competition."  
 > URL fournie : `http://wily-courier.picoctf.net:52909/`
 
-### Approche
-Le titre est un indice : la méthode HTTP **HEAD**. En HTTP, plusieurs méthodes existent :
-- `GET` → récupère le contenu d'une page
-- `POST` → envoie des données
-- `HEAD` → retourne uniquement les **headers** de réponse, sans le contenu
-
-Le flag est caché dans les headers HTTP de la réponse.
+### Analyse détaillée
+Le challenge repose sur la différence entre les méthodes HTTP. `GET` récupère une ressource, `HEAD` récupère seulement les entêtes sans le corps. Quand le flag est caché dans les headers, la méthode HEAD devient la bonne piste.
 
 ### Solution
 ```bash
-# Envoyer une requête HEAD avec curl
 curl -I http://wily-courier.picoctf.net:52909/
 ```
 
-Le flag apparaît dans les headers de réponse du serveur.
-
 ### Flag
-```
+```text
 picoCTF{r3j3ct_th3_du4l1ty_8b13f07}
 ```
 
 ### Leçon retenue
-Les **headers HTTP** sont une source d'information précieuse en pentest : version du serveur, technologies utilisées, configurations de sécurité (ou leur absence), et parfois des données sensibles. `curl -I` et `curl -v` sont des outils essentiels pour inspecter les headers. En reconnaissance web, on analyse toujours les headers avant d'attaquer.
+Les headers HTTP contiennent des informations sensibles et utiles : versions, technologies, redirections, cookies et parfois même des données cachées. C'est un excellent point d'entrée pour une reconnaissance web.
 
 ---
 

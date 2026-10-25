@@ -4,7 +4,7 @@
 **Catégories :** General Skills  
 **Challenges résolus :** 5
 
----
+La session 3 est un tournant dans le niveau de difficulté. On sort du simple décodage pour entrer dans la logique de reconnaissance Linux, d'escalade de privilèges et d'analyse de code binaire. C'est la première vraie session où la méthode devient aussi importante que la solution elle-même.
 
 ## 11. Based — General Skills
 
@@ -12,13 +12,8 @@
 > "To get truly 1337, you must understand different data encodings, such as hexadecimal or binary. Can you get the flag from this program?"  
 > Connexion : `nc fickle-tempest.picoctf.net 65332`
 
-### Approche
-Le serveur envoie des mots encodés en binaire, octal ou hexadécimal sous pression temporelle. Il faut identifier l'encodage et convertir rapidement.
-
-**Identifier l'encodage :**
-- `01001000...` → **Binaire** (chiffres 0 et 1 par groupes de 8)
-- `o154 o151...` → **Octal** (précédé de `o`)
-- `68656c6c6f` → **Hexadécimal** (chiffres 0-9 et lettres a-f)
+### Analyse détaillée
+Le défi repose sur des encodages de base. Le serveur donne des chaînes transformées en binaire, octal et hexadécimal. Le but est de reconnaître rapidement le format avant de les convertir vers le texte ASCII. Une erreur courante est de chercher le flag directement sans identifier la base utilisée.
 
 ### Solution
 ```python
@@ -33,12 +28,12 @@ python3 -c "print(bytes.fromhex('70656172').decode())"
 ```
 
 ### Flag
-```
+```text
 picoCTF{learning_about_converting_values_6c3Fb625}
 ```
 
 ### Leçon retenue
-Les trois encodages (binaire, octal, hexadécimal) sont omniprésents en cybersécurité. Les reconnaître visuellement et les convertir rapidement est un réflexe fondamental pour le forensics, le reverse engineering et l'analyse de paquets réseau.
+Les systèmes de représentation numérique (binaire, octal, hexadécimal) sont présents partout dans les défis et les systèmes réels. La capacité à les identifier rapidement est un habitude qui fait gagner du temps et évite des erreurs de logique.
 
 ---
 
@@ -48,34 +43,24 @@ Les trois encodages (binaire, octal, hexadécimal) sont omniprésents en cybers�
 > "Can you read files in the root file?"  
 > Connexion SSH fournie avec un compte utilisateur limité.
 
-### Approche
-Challenge d'**escalade de privilèges** via un binaire mal configuré en sudo. La première étape est toujours de vérifier ses permissions sudo :
-
-```bash
-sudo -l
-```
-
-Résultat : l'utilisateur peut lancer `/usr/bin/vi` en tant que root. Vi permet d'exécuter des commandes shell depuis l'intérieur — technique documentée sur **GTFOBins**.
+### Analyse détaillée
+Ce type de challenge montre un principe fondamental : beaucoup de problèmes de sécurité viennent d'une mauvaise configuration de permissions. On commence toujours par vérifier les droits sudo disponibles avec `sudo -l`. Ici, un binaire permet une exécution de shell comme root via un éditeur de texte.
 
 ### Solution
 ```bash
-# 1. Lancer vi en root
+sudo -l
 sudo /usr/bin/vi
-
-# 2. Dans vi, exécuter un shell root
 :!/bin/bash
-
-# 3. Lire le flag
 cat /root/.flag
 ```
 
 ### Flag
-```
+```text
 picoCTF{uS1ng_v1m_3dit0r_1cee9dcb}
 ```
 
 ### Leçon retenue
-`sudo -l` est la **première commande** à taper sur toute machine compromise. GTFOBins ([gtfobins.github.io](https://gtfobins.github.io)) recense tous les binaires Unix exploitables pour l'escalade de privilèges. Vi, less, find, python, wget... beaucoup de programmes courants peuvent devenir des vecteurs d'attaque si mal configurés en sudo.
+`sudo -l` est une commande essentielle dans un accès système. La liste de binaires exploitable en sudo est documentée dans GTFOBins. Cela montre qu'une mauvaise configuration de droits peut transformer un programme banal en outil d'escalade de privilèges.
 
 ---
 
@@ -84,27 +69,22 @@ picoCTF{uS1ng_v1m_3dit0r_1cee9dcb}
 ### Énoncé
 Challenge d'autocomplétion Linux — naviguer dans une arborescence complexe en utilisant la touche Tab.
 
-### Approche
-L'autocomplétion avec `Tab` permet de naviguer rapidement dans des répertoires profondément imbriqués sans taper les noms complets. En combinant avec `file` et `strings`, on trouve et lit le flag.
+### Analyse détaillée
+En environnement Linux, l'autocomplétion est une méthode de navigation rapide et fiable. Dans ce challenge, des dossiers profondément imbriqués sont cachés dans l'arborescence. En utilisant `Tab`, on évite de saisir des chemins entiers et on gagne du temps dans la reconnaissance du système.
 
 ### Solution
 ```bash
-# Utiliser Tab pour naviguer
 cd D<Tab><Tab>...
-
-# Une fois dans le bon répertoire
 strings fichier | grep "picoCTF"
-# ou
-cat fichier
 ```
 
 ### Flag
-```
+```text
 picoCTF{l3v3l_up!_t4k3_4_r35t!_fc588427}
 ```
 
 ### Leçon retenue
-L'autocomplétion est un réflexe de productivité essentiel en terminal. En pentest, elle permet aussi d'explorer rapidement des systèmes de fichiers inconnus. Combinée à `find`, `ls -la` et `strings`, c'est un outil de reconnaissance puissant.
+Le terminal n'est pas seulement une interface de commande, c'est aussi un outil d'exploration. L'autocomplétion et les commandes de navigation sont indispensables lorsqu'on travaille sur des systèmes inconnus.
 
 ---
 
@@ -114,30 +94,25 @@ L'autocomplétion est un réflexe de productivité essentiel en terminal. En pen
 > "Can you look at the data in this binary?"  
 > Fichiers fournis : `static` (binaire) et `ltdis.sh` (script de désassemblage)
 
-### Approche
-Un binaire peut contenir des chaînes de caractères lisibles en clair. La commande `strings` extrait toutes ces chaînes, et `grep` filtre le flag.
+### Analyse détaillée
+Avant de lancer un reverse engineering lourd, il faut toujours vérifier si le flag est caché sous forme de chaînes lisibles. C'est exactement le rôle de `strings`. Si le texte n'est pas directement visible, on peut passer à un désassemblage plus profond.
 
-**Deux méthodes :**
-
-Méthode rapide (utilisée) :
+### Solution
 ```bash
 strings static | grep "pico"
-```
-
-Méthode complète avec le script fourni :
-```bash
+# ou
 chmod +x ltdis.sh
 ./ltdis.sh static
 grep "pico" static.ltdis
 ```
 
 ### Flag
-```
+```text
 picoCTF{d15a5m_t34s3r_20335e41}
 ```
 
 ### Leçon retenue
-En CTF, toujours essayer la solution simple d'abord (`strings + grep`) avant de sortir les gros outils. Le script `ltdis.sh` fait un désassemblage complet — utile quand le flag n'est pas en clair. C'est l'introduction au **reverse engineering** : analyser un binaire sans avoir le code source.
+Quand on analyse un binaire, il faut toujours commencer par l'approche la plus simple. Souvent, le secret est simplement en clair dans le programme. Le reverse engineering devient nécessaire seulement quand cette piste est insuffisante.
 
 ---
 
@@ -147,36 +122,25 @@ En CTF, toujours essayer la solution simple d'abord (`strings + grep`) avant de 
 > "Someone's commits are preventing the program from running. Who is it?"  
 > Un fichier `challenge.zip` contenant un dépôt Git est fourni.
 
-### Approche
-Challenge d'**analyse de l'historique Git**. Tous les commits portent le même message "important business work" pour noyer l'information. Il faut identifier le commit anormal et son auteur.
+### Analyse détaillée
+Ici, le point d'entrée est l'historique Git. Les commits peuvent contenir des informations cachées, notamment des changements de code ou des opérations malveillantes. L'objectif est d'identifier le commit problématique et l'auteur du changement.
 
 ### Solution
 ```bash
-# 1. Extraire et entrer dans le dépôt
 unzip challenge.zip
 cd drop-in
-
-# 2. Voir l'historique des commits
 git log --oneline
-
-# 3. Les deux derniers commits sont différents
-# 2466feb optimize file size of prod code
-# 05f26d1 create top secret project
-
-# 4. Inspecter le commit suspect
 git show 05f26d1
 git show 2466feb
-
-# 5. L'auteur du commit problématique = le flag
 ```
 
 ### Flag
-```
+```text
 picoCTF{@git_gudde_@_blaming_7492022f}
 ```
 
 ### Leçon retenue
-`git log` et `git show` sont des outils de **forensics** puissants. En pentest, l'historique Git d'un projet peut contenir des secrets : clés API, mots de passe, tokens d'accès commités par erreur. C'est une source d'information critique lors d'une phase de reconnaissance.
+Git est un outil central dans la vie d'un projet et une source précieuse pour la forensics. Les objets commités ou les messages de commit peuvent laisser des traces importantes, parfois plus utiles que le code lui-même.
 
 ---
 

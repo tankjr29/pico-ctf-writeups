@@ -4,7 +4,7 @@
 **Catégories :** General Skills, Cryptography  
 **Challenges résolus :** 5
 
----
+Cette première session est très pédagogique : elle pose les bases de la logique CTF. Les défis ne sont pas compliqués, mais ils introduisent des réflexes essentiels : lire attentivement l'énoncé, manipuler le terminal, reconnaître les différentes bases numériques et comprendre la différence entre un message lisible et un message chiffré.
 
 ## 1. Obedient Cat — General Skills (1 pt)
 
@@ -13,21 +13,23 @@
 
 Un fichier `flag` est fourni en téléchargement.
 
-### Approche
-L'énoncé dit "in plain sight" — le flag est visible directement sans aucun décodage. Il suffit d'ouvrir le fichier avec un éditeur de texte ou un navigateur.
+### Analyse détaillée
+Le mot-clé ici est "in plain sight" : le challenge nous dit explicitement que le flag est visible sans transformation. Cela veut dire qu'il ne s'agit ni d'un chiffrement complexe ni d'un binaire à décompiler. Le bon réflexe est de regarder directement le fichier, sans aller chercher un outil exotique.
 
 ### Solution
-```
-Téléchargement du fichier → ouverture directe → flag visible en clair
+```bash
+# Télécharger le fichier
+# Ouvrir le fichier avec un éditeur de texte ou un navigateur
+# Lire le contenu
 ```
 
 ### Flag
-```
+```text
 picoCTF{s4n1ty_v3r1f13d_9b8fa0bc}
 ```
 
 ### Leçon retenue
-Toujours lire l'énoncé attentivement. "In the clear" signifie non chiffré, non encodé — l'information est directement lisible. C'est le point d'entrée de tout CTF : identifier si une transformation est nécessaire ou non.
+Le premier réflexe en CTF est de lire l'énoncé comme une piste. Quand le texte dit "in the clear" ou "plain sight", il faut comprendre que le secret n'est pas masqué. C'est une bonne manière d'entrer dans le mode de pensée sécurité : on regarde la simplicité avant la complexité.
 
 ---
 
@@ -36,17 +38,17 @@ Toujours lire l'énoncé attentivement. "In the clear" signifie non chiffré, no
 ### Énoncé
 Utilisation d'un binaire en ligne de commande pour extraire le flag.
 
-### Approche
-Challenge introductif au terminal Linux. On exécute le binaire fourni avec le bon argument pour qu'il affiche le flag.
+### Analyse détaillée
+Ce type de défi sert à familiariser le joueur avec l'environnement Linux. Les fichiers binaires ne sont pas toujours exécutables par défaut ; il faut souvent rendre le fichier exécutable puis tester les options disponibles, surtout `-h` ou `--help`.
 
 ### Solution
 ```bash
-chmod +x warm       # rendre le fichier exécutable
-./warm -h           # afficher l'aide → le flag apparaît
+chmod +x warm
+./warm -h
 ```
 
 ### Leçon retenue
-Premier réflexe terminal : `chmod +x` pour rendre un fichier exécutable, et toujours tester `-h` ou `--help` sur un binaire inconnu. Le terminal est l'outil central du pentesteur.
+Dans un terminal Linux, les options `-h`, `--help` et `man` sont souvent des portes d'entrée vers la solution. C'est un réflexe très utile en sécurité offensive comme en sécurité défensive : tester le comportement du programme avant de supposer quoi que ce soit.
 
 ---
 
@@ -55,16 +57,16 @@ Premier réflexe terminal : `chmod +x` pour rendre un fichier exécutable, et to
 ### Énoncé
 Conversion d'un nombre hexadécimal en décimal.
 
-### Approche
-Challenge de conversion de base numérique. La valeur fournie est en hexadécimal (base 16), il faut la convertir en décimal (base 10).
+### Analyse détaillée
+L'hexadécimal est un système de numération très utilisé en informatique. Chaque chiffre correspond à une puissance de 16. Ici, `0x3D` signifie 3 × 16 + 13 = 61. Ce défi prépare à la lecture des valeurs mémoire, des addresses réseau et des représentations de données utilisées dans les challenges plus avancés.
 
 ### Solution
-```
-0x3D → 3×16 + 13 = 48 + 13 = 61
+```text
+0x3D = 3×16 + 13 = 48 + 13 = 61
 ```
 
 ### Leçon retenue
-Les bases numériques (binaire, octal, décimal, hexadécimal) sont fondamentales en cybersécurité. L'hexadécimal est omniprésent : adresses mémoire, hash, paquets réseau, shellcode.
+La compréhension des bases numériques est fondamentale. Les valeurs hexadécimales apparaissent dans les fichiers binaires, les hash, les adresses mémoire et les payloads. Savoir convertir entre bases est un vrai atout.
 
 ---
 
@@ -73,22 +75,16 @@ Les bases numériques (binaire, octal, décimal, hexadécimal) sont fondamentale
 ### Énoncé
 Déchiffrer un message chiffré avec ROT13.
 
-### Approche
-ROT13 est un cas particulier du chiffre de César avec un décalage de 13. Comme l'alphabet contient 26 lettres, appliquer ROT13 deux fois redonne le message original.
-
-**Formule :**
-```
-déchiffré = (position + 13) mod 26
-```
+### Analyse détaillée
+ROT13 est un cas particulier du chiffrement de César. Un décalage de 13 sur l'alphabet est utilisé, puis l'opération est appliquée de manière circulaire. On peut voir cela comme un calcul modulo 26 : on avance de 13 positions dans l'alphabet puis on revient au début si nécessaire.
 
 ### Solution
-Application directe de ROT13 sur le message chiffré — en ligne de commande :
 ```bash
 echo "MESSAGE_CHIFFRE" | tr 'A-Za-z' 'N-ZA-Mn-za-m'
 ```
 
 ### Leçon retenue
-L'arithmétique modulaire (`mod`) est le fondement de toute la cryptographie moderne. ROT13 en est l'exemple le plus simple. Ce concept réapparaît dans RSA, AES, les courbes elliptiques.
+ROT13 est un bon point d'entrée vers la cryptographie. Il illustre le concept de modulo, qui est central dans les systèmes modernes comme RSA, AES et les courbes elliptiques. Le but n'est pas de casser un cryptage fort, mais de montrer comment un mécanisme trivial peut être compris et exploité.
 
 ---
 
@@ -100,13 +96,8 @@ L'arithmétique modulaire (`mod`) est le fondement de toute la cryptographie mod
 > Clé : `SOLVECRYPTO`  
 > Une table de Vigenère est fournie.
 
-### Approche
-Le chiffre de Vigenère est une extension du César : chaque lettre du message est chiffrée avec un décalage différent, défini par la lettre correspondante de la clé.
-
-**Formule de déchiffrement :**
-```
-déchiffré = (chiffré - clé) mod 26
-```
+### Analyse détaillée
+Contrairement à ROT13, Vigenère ne repose pas sur un décalage unique. Chaque lettre du message est chiffrée en fonction d'une lettre de clé, ce qui rend le chiffrement beaucoup plus complexe. Ici, la clé est connue, donc il suffit d'appliquer la logique inverse lettre par lettre.
 
 **Déchiffrement lettre par lettre :**
 
@@ -124,18 +115,16 @@ déchiffré = (chiffré - clé) mod 26
 | 10 | N | T | U |
 | 11 | B | O | N |
 
-**Résultat :** `CRYPTOISFUN`
-
 ### Solution
-Utilisation de la table de Vigenère fournie : pour chaque lettre, trouver la ligne correspondant à la lettre clé, puis chercher la lettre chiffrée dans cette ligne — la colonne indique la lettre déchiffrée.
+La table de Vigenère permet d'aligner chaque lettre de la clé avec chaque lettre du texte. En prenant la ligne correspondant à la clé et la colonne correspondant au texte chiffré, on obtient la lettre claire.
 
 ### Flag
-```
+```text
 picoCTF{CRYPTOISFUN}
 ```
 
 ### Leçon retenue
-Vigenère = plusieurs César en parallèle. Si la clé est aussi longue que le message et utilisée une seule fois, c'est un **One Time Pad** — théoriquement incassable. Mais avec une clé connue ou réutilisée, il se casse facilement. La sécurité d'un chiffrement dépend autant de la gestion de la clé que de l'algorithme lui-même.
+Vigenère introduit une idée importante : un chiffrement n'est pas seulement une question d'algorithme, mais aussi de gestion de clé. Avec une clé inconnue ou répétée, le système devient vulnérable. C'est un premier pas vers la vraie cryptographie moderne et vers la distinction entre chiffrement et sécurité réelle.
 
 ---
 
